@@ -60,3 +60,12 @@ test('all five additional dictionaries cover the same labels and captions',()=>{
   assert.ok(Object.values(table).every(s=>s.trim().length>0))
  }
 })
+test('all four calendar sculptures retain one distinct location per date',async()=>{
+ const {shape}=await import('../lib/shapes.ts')
+ for(const n of [365,366])for(const style of [5,6,7,8]){
+  const cells=shape(style,n)
+  assert.equal(cells.length,n)
+  assert.equal(new Set(cells.map(({x,y})=>x+','+y)).size,n)
+  assert.ok(cells.every(({x,y})=>Number.isFinite(x+y)))
+ }
+})

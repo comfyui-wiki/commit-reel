@@ -1,7 +1,7 @@
 export const valid=(s:string)=>/^[a-z0-9](?:[a-z0-9]|-(?=[a-z0-9])){0,38}$/i.test(s)
 export const yearMax=()=>new Date().getUTCFullYear()
 export const months=(y:number)=>Array.from({length:13},(_,m)=>(Date.UTC(y,m,1)-Date.UTC(y,0,1))/86400000)
-export type Data={user:string,year:number,counts:number[],repos:string[],mix:Record<string,number>,demo?:boolean,projects?:import("./projects").Projects,projectError?:string}
+export type Data={user:string,year:number,counts:number[],repos:string[],mix:Record<string,number>,demo?:boolean,projects?:import("./projects").Projects,projectError?:string,localSummary?:{at:number,code:import("./code-stats").CodeStats,projects:import("./projects").Projects}}
 export function parse(html:string,user:string,year:number):Data{
  const counts=Array(months(year)[12]).fill(0),map=new Map<string,number>()
  for(const [tag] of html.matchAll(/<td\b[^>]*data-date="[^"]+"[^>]*>/gi)){

@@ -1,4 +1,9 @@
 export const es:Record<string,string>={
+ "心跳": "Corazón",
+ "星芒": "Estrella",
+ "无限": "Infinito",
+ "星旋": "Galaxia",
+
  "请输入 2008 到 9999 之间的年份": "Introduce un año entre 2008 y 9999",
  "该年份尚未开始，可以先预览模拟数据。": "Ese año aún no ha empezado. Prueba la demo.",
  "请输入有效的 GitHub 用户名。": "Introduce un usuario válido de GitHub.",
@@ -285,6 +290,11 @@ export const es:Record<string,string>={
  "你写了一份，大家端走了好多份。": "Hiciste uno y todos se llevaron una copia."
 }
 export const fr:Record<string,string>={
+ "心跳": "Cœur",
+ "星芒": "Étoile",
+ "无限": "Infini",
+ "星旋": "Galaxie",
+
  "请输入 2008 到 9999 之间的年份": "Saisissez une année entre 2008 et 9999",
  "该年份尚未开始，可以先预览模拟数据。": "Cette année n’a pas encore commencé. Essayez la démo.",
  "请输入有效的 GitHub 用户名。": "Saisissez un identifiant GitHub valide.",
@@ -571,6 +581,11 @@ export const fr:Record<string,string>={
  "你写了一份，大家端走了好多份。": "Un seul projet, et chacun en a pris une copie."
 }
 export const ru:Record<string,string>={
+ "心跳": "Сердце",
+ "星芒": "Звезда",
+ "无限": "Вечность",
+ "星旋": "Галактика",
+
  "请输入 2008 到 9999 之间的年份": "Введите год от 2008 до 9999",
  "该年份尚未开始，可以先预览模拟数据。": "Этот год ещё не начался. Откройте демо.",
  "请输入有效的 GitHub 用户名。": "Введите верное имя пользователя GitHub.",

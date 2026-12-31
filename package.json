@@ -1,6 +1,6 @@
 {
   "name": "commit-reel",
-  "description": "Turn a GitHub contribution calendar into a short 3D film and developer report.",
+  "description": "Create a 3D film and developer report from public GitHub activity. Built through vibe coding with AI.",
   "version": "1.0.0",
   "private": true,
   "type": "module",

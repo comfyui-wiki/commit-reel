@@ -10,6 +10,7 @@ export function DeveloperReport({data:d,locale,full,open,retry,busy}:{data:Data,
  const [code,setCode]=useState<CodeStats|null>()
  const [share,setShare]=useState('')
  useEffect(()=>{
+  if(d.localSummary){setCode(d.localSummary.code);return}
   if(d.demo){setCode({commits:824,added:157,deleted:28,sampled:3});return}
   const ac=new AbortController()
   setCode(undefined)
@@ -31,6 +32,7 @@ export function DeveloperReport({data:d,locale,full,open,retry,busy}:{data:Data,
  <h2>{L('开发者年报','Developer report')}</h2></div>
  <div className="reportbuttons"><button onClick={open}>{full?<Video size={17}/>:<ArrowUpRight size={17}/>}{full?L('返回影片','Back to film'):L('打开年报','Open report')}</button>
  {!d.demo&&<button onClick={copy}><Copy size={16}/>{L('分享年报','Share report')}</button>}</div></div>
+ {d.localSummary&&<p className="tip">{({zh:'本机公开数据快照','zh-TW':'本機公開資料快照',ja:'公開データのローカル記録',en:'Local public data snapshot',es:'Copia local de datos públicos',fr:'Données publiques en cache local',ru:'Локальный снимок открытых данных'})[locale]} · {new Date(d.localSummary.at).toLocaleString(locale)}</p>}
  {share&&<p role="status">{share}</p>}
  <div className="metrics">
  {[[L('公开提交','Public commits'),code===undefined?'…':fmt(code?.commits)],[L('新增仓库','New repos'),fmt(p?.created)],[L('累计星标','Total stars'),fmt(p?.stars)],['Forks',fmt(p?.forks)]].map(([k,v])=><div key={k}><span>{k}</span><b>{v}</b></div>)}

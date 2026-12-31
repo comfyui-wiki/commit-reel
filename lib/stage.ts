@@ -1,3 +1,4 @@
+import {shape} from './shapes'
 import {type Ctx,ease,clamp,poly} from './art'
 import type {Report} from './recap'
 
@@ -7,8 +8,14 @@ export const styles=[
  {names:['星环','Orbit'],base:'#09081e',haze:'#302265',accent:'#8adfff',hot:'#ffabea',inks:['#282550','#5344ab','#785cef','#997eff','#adbbff','#82daff','#c7fcff']},
  {names:['落日','Sunset'],base:'#160d1e',haze:'#692d46',accent:'#ffb078',hot:'#96fff1',inks:['#382337','#993760','#db4e63','#fc7054','#ff9b66','#ffca7e','#fff3ad']},
  {names:['提交之城','Commit City'],base:'#09091e',haze:'#412760',accent:'#68f7ff',hot:'#ff976b',inks:['#272552','#453289','#7050de','#8884ff','#4db5ff','#78ecff','#d3fcff']},
- {names:['贡献之海','Git Tide'],base:'#041126',haze:'#0b4054',accent:'#6ffce2',hot:'#ffda9c',inks:['#112b54','#134775','#106698','#1aa1c0','#4edce6','#89f9e1','#e4fffc']}
+ {names:['贡献之海','Git Tide'],base:'#041126',haze:'#0b4054',accent:'#6ffce2',hot:'#ffda9c',inks:['#112b54','#134775','#106698','#1aa1c0','#4edce6','#89f9e1','#e4fffc']},
+ {names:['心跳','Heartbeat'],base:'#160a20',haze:'#501c51',accent:'#ff9cbd',hot:'#fff0a8',inks:['#442440','#92285f','#dc387c','#ff5998','#ff86b2','#ffb8ca','#ffe1e8']},
+ {names:['星芒','Starlight'],base:'#101026',haze:'#453064',accent:'#ffdd8a',hot:'#f7ffff',inks:['#363155','#ba5743','#ed793e','#ffa83f','#ffc65d','#ffe098','#fff5cd']},
+ {names:['无限','Infinity'],base:'#050f21',haze:'#142f58',accent:'#72eeff',hot:'#fef995',inks:['#203556','#3647b5','#456ef1','#498ffd','#4bcaf4','#74f6fc','#c5fff9']},
+ {names:['星旋','Galaxy'],base:'#100822',haze:'#392375',accent:'#dbabff',hot:'#8bfff0',inks:['#37285b','#5544a0','#8156df','#ab72f4','#d09dfd','#f2baff','#ffecfa']}
 ]
+export const styleOrder=[0,1,2,5,6,7,8,3,4]
+export const isJourney=(id:number)=>id===3||id===4
 export type Edit={theme:number,ratio?:import('./frames').Ratio,parts:number[],ink?:string,mark?:number,title?:import('./titles').Title}
 export const defaultEdit:Edit={theme:0,parts:[0,1,2,3,4]}
 export function readEdit(key:string|null,t:string|null,available:number[]):Edit{
@@ -149,6 +156,7 @@ export function peakScene(c:Ctx,theme:Palette,u:number,r:Report){
  return [x-174,y-93]
 }
 export function recapScene(c:Ctx,theme:Palette,u:number,r:Report,poster:boolean){
+ if(theme.id>=5){sculpture(c,theme,r,u,'recap',poster);return}
  const q=poster?1:ease(u/2.7),a=poster?.68:.12+1.12*q+.11*(u-2)
  const s=new Stage(c,theme,a,.51+.085*Math.sin(u*1.63)+(theme.id===1?.09:0),theme.id===2?31:29,540,621)
  r.counts.forEach((n,i)=>{
@@ -165,6 +173,7 @@ export function recapScene(c:Ctx,theme:Palette,u:number,r:Report,poster:boolean)
  s.paint();glow(c)
 }
 export function calendarScene(c:Ctx,theme:Palette,u:number,count:number,r:Report){
+ if(theme.id>=5){sculpture(c,theme,r,u,'calendar',false,count);return}
  const center=(count+r.sunday-3)/7
  const angle=.415+.19*Math.sin(u*.99)+theme.id*.036
  const s=new Stage(c,theme,angle,.55+.14*Math.cos(u*1.22),64+6*Math.sin(u*1.4),565,585)
@@ -210,4 +219,36 @@ export function figure(c:Ctx,theme:Palette,u:number,icon:string[],role:number){
   if(bit==='1')s.add((x-row.length/2+.5)*(.6+.4*a),y-icon.length/2+.5,.7+1.25*ease((u-x*.04-y*.056)/.65)+.32*Math.sin(x*.8+u*4),x%4===2?7:4+y%3)
  }))
  s.paint();glow(c)
+}
+
+
+export function sculpture(c:Ctx,p:Palette,r:Report,t:number,scene:'calendar'|'peak'|'recap',still=false,day=r.counts.length){
+ const cells=shape(p.id,r.counts.length),peak=scene==='peak',calendar=scene==='calendar'
+ const time=still?0:t,turn=[.15,.26,.13,1.65][p.id-5]
+ const angle=p.id===8?time*.32:Math.sin(time*1.45-.3)*turn
+ const stage=new Stage(c,p,angle,1.02+.095*Math.cos(time*1.7),1,540,peak?656:calendar?590:598)
+ const positions=cells.map(({x,y})=>stage.point(x,y))
+ const X=positions.map(v=>Math.abs(v[0]-540)),Y=positions.map(v=>Math.abs(v[1]-stage.Y))
+ stage.unit=Math.min(475/(Math.max(...X)+.6),(peak?209:225)/(Math.max(...Y)+.6))
+ const unit=stage.unit
+ let focus:number[]=[]
+ const selected=peak?r.peak:Math.min(cells.length-1,Math.max(0,Math.floor(day)-1))
+ for(let i=0;i<cells.length;i++){
+  const {x,y}=cells[i],v=Math.sqrt(r.counts[i]/r.max)
+  const a=calendar?ease((day-i)/4):peak||still?1:ease((time-i/410+.3)/.73)
+  const light=calendar?Math.exp(-(((i-day+3)/6)**2)):still?0:.36*Math.max(0,Math.cos(Math.hypot(x,y)*.63-time*4))**6
+  const gold=i===r.peak&&a>0
+  const height=.19+a*(v*(peak?2.7:3.7)+.18)+(gold&&peak?3*ease(t/.9):0)
+  const z=p.id===7?.94*Math.sin(i/cells.length*4*Math.PI):0
+  stage.add(x,y,height,gold?7:!v||!a?0:Math.min(6,1+Math.round(v*5)),.91,z,light)
+  if(selected===i)focus=stage.point(x,y,z+height)
+ }
+ stage.paint()
+ if(peak||calendar){
+  const [x,y]=focus
+  c.save();c.strokeStyle=peak?p.hot:'#fff';c.lineWidth=3
+  c.beginPath();c.ellipse(x,y,unit*.87,unit*.74,0,0,2*Math.PI);c.stroke()
+  c.globalAlpha=.6;c.beginPath();c.ellipse(x,y,unit*1.32,unit*1.12,0,0,2*Math.PI);c.stroke();c.restore()
+ }
+ glow(c)
 }

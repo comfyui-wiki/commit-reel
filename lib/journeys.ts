@@ -15,7 +15,7 @@ function flare(c:Ctx,x:number,y:number,s:number,col:string){
  oval(c,x,y,s,s,h)
 }
 // A swept, turning body with tapered cross sections and articulated tail.
-function whale(c:Ctx,p:Palette,u:number,t:number){
+export function whale(c:Ctx,p:Palette,u:number,t:number){
  const phase=(u-.5)*2,tilt=phase*1.12,yaw=.28*sin(phase*3+.4)
  const cx=533+phase*322,cy=500+490*phase**2
  function point(x:number,y:number,z:number){
@@ -59,7 +59,7 @@ function label(c:Ctx,s:string,x:number,y:number,size:number,color:string,w=950){
  c.font='700 '+size+'px Inter, Arial, "PingFang SC", sans-serif'
  c.fillText(s,x,y,w)
 }
-function rider(c:Ctx,p:Palette,x:number,y:number,scale:number,t:number,angle:number){
+export function rider(c:Ctx,p:Palette,x:number,y:number,scale:number,t:number,angle:number){
  const navy='#0a112d',cream='#fffae3'
  c.save();c.translate(x,y);c.scale(scale,scale);c.rotate(angle);c.lineCap='round';c.lineJoin='round'
  oval(c,0,1,87,11,'#020518ad')

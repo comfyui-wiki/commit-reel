@@ -3,7 +3,7 @@ import {useState,useEffect,useRef,useMemo} from 'react'
 import {Play,Pause,Volume2,VolumeX,Clapperboard,Globe2,ChevronDown,X,Link2,Download,Image as Photo,ShieldCheck,LoaderCircle,Check,Info,Share2,RotateCcw,CircleHelp} from 'lucide-react'
 import {example,valid,yearMax,stats,Data} from '../lib/recap'
 import {matches,titles} from "../lib/titles"
-import {defaultEdit,styles,scenes,palette,cuts,type Edit,recapScene,atmosphere} from '../lib/stage'
+import {styleOrder,isJourney,defaultEdit,styles,scenes,palette,cuts,type Edit,recapScene,atmosphere} from '../lib/stage'
 import {DeveloperReport} from './report'
 import {translator,locales,language,type Locale} from '../lib/i18n'
 import {readProjects} from '../lib/read-projects'
@@ -44,11 +44,11 @@ export default function Page(){
   setError('');setBusy(true)
   try{
    const query='?u='+encodeURIComponent(u)+'&y='+y
-   const extra=readProjects(u,y,ac.signal)
-   const res=await fetch('/api/year'+query,{signal:ac.signal})
+   const extra=process.env.NODE_ENV==='development'?null:readProjects(u,y,ac.signal)
+   const res=await fetch('/api/year'+query,{signal:ac.signal,cache:process.env.NODE_ENV==='development'?'no-store':'default'})
    const json=await res.json() as Data & {error?:string}
    if(!res.ok||!json.counts){setError(json.error||'unavailable');return}
-   const projectData=await extra
+   const projectData=json.localSummary?{projects:json.localSummary.projects}:await (extra??readProjects(u,y,ac.signal))
    if(ac.signal.aborted)return
    setData({...json,...projectData});setInput(u);if(push)setFull(false)
    if(push)history.pushState({},'',address(u,y,lang))
@@ -112,10 +112,10 @@ function Thumb({style}:{style:number}){
  const cv=useRef<HTMLCanvasElement>(null)
  useEffect(()=>{
   const ctx=cv.current!.getContext('2d')!
-  ctx.setTransform(.26,0,0,.26,-36,-77)
+  ctx.setTransform(.207,0,0,.207,-8,-49)
   const p=palette(style),r=stats(example())
   atmosphere(ctx,p,0)
-  if(style>=3)journey(ctx,p,r,1.6,r.peak,.5,'thumb')
+  if(isJourney(style))journey(ctx,p,r,1.6,r.peak,.5,'thumb')
   else recapScene(ctx,p,2.2,r,true)
  },[style])
  return <canvas ref={cv} width={208} height={138} aria-hidden/>
@@ -254,7 +254,7 @@ function Player({d,locale,reset,report}:{d:Data,locale:Locale,reset:()=>void,rep
  })}</div>
  <div className="tabs">{[L('场景','Scenes'),L('章节','Chapters'),L('称号与图案','Persona & art')].map((label,i)=><button key={i} aria-pressed={panel===i} onClick={()=>tab(i)}>{label}</button>)}</div>
  {panel===0&&<>
- <div className="templates">{[3,4,0,1,2].map(i=><button key={i} disabled={exporting} aria-pressed={edit.theme===i} onClick={()=>apply({...edit,theme:i},sceneId(edit))}><Thumb style={i}/><span>{L.pair(styles[i].names)}</span>{edit.theme===i&&<Check size={15}/>}</button>)}</div>
+ <div className="templates">{styleOrder.map(i=><button key={i} disabled={exporting} aria-pressed={edit.theme===i} onClick={()=>apply({...edit,theme:i},sceneId(edit))}><Thumb style={i}/><span>{L.pair(styles[i].names)}</span>{edit.theme===i&&<Check size={15}/>}</button>)}</div>
  <div className="tip">{edit.theme===3?L('从提交到骑行，每周一段街道，每天一栋楼。','One block per week. More contributions build taller towers.'):edit.theme===4?L('贡献日历就是海面，鲸鱼从高峰日的金色方块跃起。','The whale leaps from highlighted peak days on the calendar.'):L('每个方块代表一天，高度随贡献量变化。','Each block represents one day of contributions.')}</div>
  <div className="colorbar"><label>{L('主色','Color')}<input type="color" value={edit.ink||styles[edit.theme].accent} disabled={exporting} onChange={e=>apply({...edit,ink:e.target.value},chosen.id===-1?sceneId(edit):undefined)}/></label>
  <button disabled={exporting} onClick={()=>apply({...edit,ink:randomInk()},chosen.id===-1?sceneId(edit):undefined)}>{L('随机配色','Shuffle')}</button>

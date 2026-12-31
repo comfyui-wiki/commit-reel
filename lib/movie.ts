@@ -1,9 +1,10 @@
+import {spotlight} from './spotlight'
 import {translator,type Locale} from './i18n'
 import {dimensions,framing,heatmap} from './frames'
 import {journey,launch} from './journeys'
 import type {Report} from './recap'
 import {badges,matches} from './titles'
-import {cuts,palette,atmosphere,Stage,glow,yearScene,peakScene,figure,recapScene,calendarScene,type Edit} from './stage'
+import {isJourney,cuts,palette,atmosphere,Stage,glow,yearScene,peakScene,figure,recapScene,calendarScene,type Edit} from './stage'
 import {type Ctx,ease,clamp,smooth} from './art'
 const monthCache=new Map<Locale,string[]>()
 function monthNames(locale:Locale){
@@ -25,7 +26,7 @@ export function movie(c:Ctx,r:Report,img:HTMLImageElement|null,clock:number,loca
   c.translate(0,offset)
   c.beginPath();c.rect(0,0,1080,1080);c.clip()
  }
- const theme=palette(edit.theme,edit.ink),{accent:mint,hot:gold}=theme,trip=theme.id>=3
+ const theme=palette(edit.theme,edit.ink),{accent:mint,hot:gold}=theme,trip=isJourney(theme.id)
  const cut=cuts(edit).find(k=>clock<k.to)||cuts(edit).at(-1)!
  const f=clamp((clock-cut.from)/(cut.to-cut.from))
  const t=[4,10,14,16.5,19.5,26,29,32,22.5][cut.id]??0
@@ -90,11 +91,18 @@ export function movie(c:Ctx,r:Report,img:HTMLImageElement|null,clock:number,loca
   }else if(cut.id===1){
    const t=at
    const u=t-10,a=ease(u/.9)
-   if(trip){
-    journey(c,theme,r,u,r.peak,f,'peak',locale)
-    text(L('贡献最多的一天','Your busiest day'),65,183,46,white,'left',856)
-    text(date(r.year,r.peak),65,276,72,gold,'left')
-    text(stat(r.max*a)+' '+label,1012,265,53,mint,'right',600)
+   if(theme.id>=3){
+    const {zoom,bright}=spotlight(c,theme,r,f)
+    text(L('贡献最多的一天','Your busiest day'),65,187,50,white,'left',730)
+    text(date(r.year,r.peak),65,266+103*zoom,54+29*zoom,bright,'left',290)
+    if(zoom>.48){
+     c.save();c.globalAlpha=smooth((zoom-.48)/.41)
+     text(stat(r.max*a),57,524,152,white,'left',437)
+     text(label,69,640,43,mint,'left',423)
+     const weekday=new Intl.DateTimeFormat(locale,{weekday:'long',timeZone:'UTC'}).format(new Date(Date.UTC(r.year,0,1+r.peak)))
+     text(weekday,69,728,34,gray,'left',415)
+     c.restore()
+    }
    }else{
    const [x,y]=peakScene(c,theme,u,r)
    if(u>.52)text(date(r.year,r.peak),x,Math.max(146,y),30,gold,'left')

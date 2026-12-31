@@ -142,8 +142,8 @@ dialog h2{margin-top:0}dialog p{font-size:1rem;margin:18px 0}
 .tabs button[aria-pressed=true]{border-color:var(--green);color:var(--green)}
 .templates{grid-template-columns:repeat(6,minmax(0,1fr));margin-bottom:10px}
 .templates button{grid-column:span 2}
-.templates button:nth-child(-n+2){grid-column:span 3}
-.templates button:nth-child(-n+2) canvas{height:94px;object-position:center 58%}
+
+
 .templates button span{font-size:.83rem}
 .colorbar,.versions{font-size:.85rem;color:#d8daf2;flex-wrap:wrap;margin:14px 0}
 .colorbar label,.versions div{display:flex;align-items:center;gap:10px}
@@ -163,7 +163,7 @@ dialog h2{margin-top:0}dialog p{font-size:1rem;margin:18px 0}
 .cards button[aria-pressed=true] b{color:var(--green)}
 .marks{font-size:.88rem;margin:15px 0}
 .marks select{color:#d6dcff}
-@media(max-width:415px){.cards button{font-size:.78rem;gap:3px}.tabs button{font-size:.82rem}.templates button:nth-child(-n+2) canvas{height:80px}.versions{gap:6px}}
+@media(max-width:415px){.cards button{font-size:.78rem;gap:3px}.tabs button{font-size:.82rem}.versions{gap:6px}}
 .project-strip{margin-top:8px;font-size:.9rem;color:#ffda9f;line-height:1.5;text-align:left}
 .project-error{margin-top:6px;line-height:1.45}
 .presets{grid-template-columns:repeat(auto-fit,minmax(19%,1fr))}
@@ -221,3 +221,9 @@ html:is([lang=fr],[lang=ru],[lang=es]) .copy h1{font-size:clamp(3rem,5.4vw,5.5re
 html[lang=ru] .copy h1{letter-spacing:-.03em}
 @media(max-width:540px){.reporthead h2{font-size:1.64rem}.row{flex-wrap:wrap}.row button.secondary{flex:auto}.tabs button,.cards button{font-size:.84rem}.cards button{padding:6px;min-height:72px}.ratios span{width:100%}.locale select{font-size:.85rem}.brand{font-size:1.02rem}.colorbar{flex-wrap:wrap}.open-report{flex-wrap:wrap}.result header{width:94%}}
 @media(max-width:385px){nav>button:first-child,nav>i{display:none}}
+
+.templates{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.templates button{grid-column:auto}
+.templates canvas{height:clamp(57px,6.8vw,76px);object-fit:contain;background:#090e22}
+.templates button span{font-size:.875rem;padding:5px 3px}
+.templates button:nth-last-child(-n+2) canvas{object-fit:cover}

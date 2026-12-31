@@ -10,6 +10,15 @@ export async function GET(request:Request){
   if(!r.ok)return err('unavailable',502)
   const data=parse(await r.text(),user,year)
   if(!data.counts.some(Boolean))return err('empty',422)
+  if(process.env.NODE_ENV==='development'){
+   try{
+    const fs=await import('node:fs/promises')
+    const cached=JSON.parse(await fs.readFile(process.cwd()+'/.local/public-summary.json','utf8'))
+    if(cached.account===user.toLowerCase()&&cached.year===year&&Date.now()-cached.at<1800000){
+     return Response.json({...data,localSummary:cached},{headers:{'Cache-Control':'no-store'}})
+    }
+   }catch{/* No optional developer preview snapshot. */}
+  }
   return Response.json(data,{headers:{'Cache-Control':'public,max-age=900,s-maxage=3600'}})
  }catch(e){return err(e instanceof Error&&e.message==='calendar'?'hidden':'unavailable',502)}
 }
