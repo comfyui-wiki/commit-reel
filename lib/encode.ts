@@ -25,7 +25,7 @@ export async function encode(d:Report,img:HTMLImageElement|null,locale:Locale,ed
  const {Muxer,ArrayBufferTarget}=await import('mp4-muxer')
  const target=new ArrayBufferTarget()
  const mux=new Muxer({target,video:{codec:'avc',width:c.width,height:c.height,frameRate:30},audio:{codec:'aac',numberOfChannels:2,sampleRate:48000},fastStart:'in-memory'})
- const audio=new Uint8Array(await (await fetch('/reel.aac',{signal})).arrayBuffer())
+ const audio=new Uint8Array(await (await fetch('./reel.aac',{signal})).arrayBuffer())
  let failure:Error|undefined
  const v=new VideoEncoder({output:(chunk,meta)=>{try{mux.addVideoChunk(chunk,meta)}catch(e){failure=e as Error}},error:e=>{failure=e}})
  try{
@@ -62,7 +62,7 @@ async function record(c:HTMLCanvasElement,draw:(t:number)=>void,update:Update,si
  const chunks:Blob[]=[]
  try{
   await ac.resume()
-  node.buffer=await ac.decodeAudioData(await (await fetch('/reel.m4a',{signal})).arrayBuffer());node.connect(dest)
+  node.buffer=await ac.decodeAudioData(await (await fetch('./reel.m4a',{signal})).arrayBuffer());node.connect(dest)
   const rec=new MediaRecorder(stream,{mimeType:type,videoBitsPerSecond:6400000})
   rec.ondataavailable=e=>chunks.push(e.data)
   const done=new Promise<void>((resolve,reject)=>{rec.onstop=()=>resolve();rec.onerror=reject})

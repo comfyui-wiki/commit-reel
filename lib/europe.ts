@@ -1,4 +1,5 @@
 export const es:Record<string,string>={
+ "公开用户名和年份将发送到以下服务以获取贡献日历。": "Tu nombre de usuario público y el año se envían a este servicio para obtener el calendario de contribuciones.",
  "心跳": "Corazón",
  "星芒": "Estrella",
  "无限": "Infinito",
@@ -32,7 +33,7 @@ export const es:Record<string,string>={
  "关于 Commit Reel": "Acerca de Commit Reel",
  "输入个人 GitHub 用户名和年份，生成 26 秒的动画、开发者人格和年度海报。示例采用模拟数据。": "Elige un usuario y un año para crear un vídeo de 26 segundos, un título y un póster. La demo usa datos ficticios.",
  "数据来自 GitHub 公开贡献日历，包含符合条件的提交、PR、评审和 Issue，也可能包含公开显示的匿名贡献数。仓库仅展示公开资料列出的部分项目。31 种趣味称号由本站按公开仓库名、贡献类型和活跃规律匹配，并非 GitHub 官方评价。": "El calendario público puede incluir commits, PR, revisiones, incidencias y actividad anónima. Los 31 títulos se basan en nombres de repositorios y hábitos de actividad. Son lúdicos y no oficiales.",
- "浏览器直接读取 GitHub 公开仓库，连接失败时由站点代读。新项目按 UTC 创建年份和当前所有者计数，不含 Fork、已删除或私有仓库。星标与 Fork 数是查询时的累计值，可能有半小时缓存。接口受限或仓库超过 1,200 个时会跳过项目章节。": "El navegador consulta GitHub y recurre al sitio si falla la conexión. Se cuentan repositorios públicos propios por año de creación UTC, sin forks. Las estrellas y los forks son acumulados actuales, en caché hasta 30 minutos. Si hay más de 1200 repositorios o se alcanza el límite, se omiten esas secciones.",
+ "浏览器直接读取 GitHub 公开仓库。新项目按 UTC 创建年份和当前所有者计数，不含 Fork、已删除或私有仓库。星标与 Fork 数是查询时的累计值，可能有半小时缓存。接口受限或仓库超过 1,200 个时会跳过项目章节。": "El navegador consulta GitHub. Se cuentan repositorios públicos propios por año de creación UTC, sin forks. Las estrellas y los forks son acumulados actuales, en caché hasta 30 minutos. Si hay más de 1200 repositorios o se alcanza el límite, se omiten esas secciones.",
  "视频在你的浏览器里生成。链接中包含账号、年份、语言、画幅、场景、配色、章节、图案和称号选择，打开时重新读取公开数据。请勿输入密码或令牌。": "El vídeo se crea en tu navegador. Los enlaces guardan usuario, año, idioma, formato, escena, color, capítulos, icono y título. Al abrirlos se actualizan los datos. No introduzcas contraseñas ni tokens.",
  "GitHub 贡献统计规则": "Reglas de GitHub",
  "已更新此浏览器的版本": "Versión guardada en este navegador",
@@ -290,6 +291,7 @@ export const es:Record<string,string>={
  "你写了一份，大家端走了好多份。": "Hiciste uno y todos se llevaron una copia."
 }
 export const fr:Record<string,string>={
+ "公开用户名和年份将发送到以下服务以获取贡献日历。": "Votre identifiant public et l’année sont transmis à ce service pour obtenir le calendrier des contributions.",
  "心跳": "Cœur",
  "星芒": "Étoile",
  "无限": "Infini",
@@ -323,7 +325,7 @@ export const fr:Record<string,string>={
  "关于 Commit Reel": "À propos de Commit Reel",
  "输入个人 GitHub 用户名和年份，生成 26 秒的动画、开发者人格和年度海报。示例采用模拟数据。": "Choisissez un profil et une année pour créer un film de 26 secondes, un titre et une affiche. Les données de la démo sont fictives.",
  "数据来自 GitHub 公开贡献日历，包含符合条件的提交、PR、评审和 Issue，也可能包含公开显示的匿名贡献数。仓库仅展示公开资料列出的部分项目。31 种趣味称号由本站按公开仓库名、贡献类型和活跃规律匹配，并非 GitHub 官方评价。": "Le calendrier public peut inclure commits, PR, revues, tickets et activité anonyme. Les 31 titres humoristiques sont déduits des noms des dépôts et de l’activité. Ils ne sont pas officiels.",
- "浏览器直接读取 GitHub 公开仓库，连接失败时由站点代读。新项目按 UTC 创建年份和当前所有者计数，不含 Fork、已删除或私有仓库。星标与 Fork 数是查询时的累计值，可能有半小时缓存。接口受限或仓库超过 1,200 个时会跳过项目章节。": "Le navigateur consulte GitHub, avec un relais du site en cas de panne. Les dépôts publics détenus sont classés par année de création UTC, hors forks. Étoiles et forks sont des totaux actuels mis en cache 30 minutes. Au-delà de 1 200 dépôts ou en cas de restriction, ces chapitres sont omis.",
+ "浏览器直接读取 GitHub 公开仓库。新项目按 UTC 创建年份和当前所有者计数，不含 Fork、已删除或私有仓库。星标与 Fork 数是查询时的累计值，可能有半小时缓存。接口受限或仓库超过 1,200 个时会跳过项目章节。": "Le navigateur consulte GitHub. Les dépôts publics détenus sont classés par année de création UTC, hors forks. Étoiles et forks sont des totaux actuels mis en cache 30 minutes. Au-delà de 1 200 dépôts ou en cas de restriction, ces chapitres sont omis.",
  "视频在你的浏览器里生成。链接中包含账号、年份、语言、画幅、场景、配色、章节、图案和称号选择，打开时重新读取公开数据。请勿输入密码或令牌。": "Le film est créé dans votre navigateur. Le lien contient le profil, l’année, la langue, le format, la scène, la couleur, les chapitres, l’icône et le titre. Les données sont rechargées à l’ouverture. Ne saisissez aucun mot de passe ou jeton.",
  "GitHub 贡献统计规则": "Règles GitHub",
  "已更新此浏览器的版本": "Version enregistrée dans ce navigateur",
@@ -581,6 +583,7 @@ export const fr:Record<string,string>={
  "你写了一份，大家端走了好多份。": "Un seul projet, et chacun en a pris une copie."
 }
 export const ru:Record<string,string>={
+ "公开用户名和年份将发送到以下服务以获取贡献日历。": "Для загрузки календаря вклада в этот сервис передаются ваше публичное имя пользователя и год.",
  "心跳": "Сердце",
  "星芒": "Звезда",
  "无限": "Вечность",
@@ -614,7 +617,7 @@ export const ru:Record<string,string>={
  "关于 Commit Reel": "О Commit Reel",
  "输入个人 GitHub 用户名和年份，生成 26 秒的动画、开发者人格和年度海报。示例采用模拟数据。": "Укажите имя и год, чтобы создать 26-секундный фильм, титул и постер. В демо используются вымышленные данные.",
  "数据来自 GitHub 公开贡献日历，包含符合条件的提交、PR、评审和 Issue，也可能包含公开显示的匿名贡献数。仓库仅展示公开资料列出的部分项目。31 种趣味称号由本站按公开仓库名、贡献类型和活跃规律匹配，并非 GitHub 官方评价。": "Открытый календарь может включать коммиты, PR, проверки, задачи и анонимную активность. 31 шуточный титул основан на названиях репозиториев и активности. Это не оценка GitHub.",
- "浏览器直接读取 GitHub 公开仓库，连接失败时由站点代读。新项目按 UTC 创建年份和当前所有者计数，不含 Fork、已删除或私有仓库。星标与 Fork 数是查询时的累计值，可能有半小时缓存。接口受限或仓库超过 1,200 个时会跳过项目章节。": "Браузер обращается к GitHub, при сбое соединения запрос идёт через сайт. Учитываются собственные публичные репозитории по году создания UTC, без форков. Звёзды и форки показаны за всё время, кеш до 30 минут. При ограничениях или более 1200 репозиториях разделы пропускаются.",
+ "浏览器直接读取 GitHub 公开仓库。新项目按 UTC 创建年份和当前所有者计数，不含 Fork、已删除或私有仓库。星标与 Fork 数是查询时的累计值，可能有半小时缓存。接口受限或仓库超过 1,200 个时会跳过项目章节。": "Браузер обращается к GitHub. Учитываются собственные публичные репозитории по году создания UTC, без форков. Звёзды и форки показаны за всё время, кеш до 30 минут. При ограничениях или более 1200 репозиториях разделы пропускаются.",
  "视频在你的浏览器里生成。链接中包含账号、年份、语言、画幅、场景、配色、章节、图案和称号选择，打开时重新读取公开数据。请勿输入密码或令牌。": "Видео создаётся в браузере. В ссылке сохраняются имя, год, язык, формат, сцена, цвет, главы, значок и титул. При открытии данные обновляются. Не вводите пароли и токены.",
  "GitHub 贡献统计规则": "Правила GitHub",
  "已更新此浏览器的版本": "Версия сохранена в браузере",

@@ -2,7 +2,17 @@
 
 Turn a public GitHub profile into a 26-second animated film, a poster, and a shareable developer report. A calendar becomes a skyline in **Commit City** or an ocean in **Git Tide**. Daily contribution volume drives the height of each block.
 
-[Open Commit Reel](https://commit-reel.honest-basil-9043.chatgpt.site/) · [Watch a demo](https://commit-reel.honest-basil-9043.chatgpt.site/?demo=1&y=2027&lang=en&style=3&ratio=story) · [Explore a sample report](https://commit-reel.honest-basil-9043.chatgpt.site/?demo=1&y=2027&lang=en&view=report)
+[Open Commit Reel](https://comfyui-wiki.github.io/commit-reel/) · [Try the interactive demo](https://comfyui-wiki.github.io/commit-reel/?demo=1&y=2027&lang=en&style=3&ratio=story) · [Explore a sample report](https://comfyui-wiki.github.io/commit-reel/?demo=1&y=2027&lang=en&view=report)
+
+<p align="center">
+  <a href="https://comfyui-wiki.github.io/commit-reel/preview.mp4">
+    <img src="./docs/preview.gif" width="464" alt="A rider crosses a city of commits, a whale leaps over the calendar, and the camera zooms in on the busiest day of a heart-shaped year.">
+  </a>
+  <br>
+  <a href="https://comfyui-wiki.github.io/commit-reel/preview.mp4"><strong>Watch the full 26-second preview with sound</strong></a> · MP4 · 1080 × 1080
+  <br>
+  <sub>This montage features several scenes using fictional activity for @pixel-dev.</sub>
+</p>
 
 ## Built with AI through vibe coding
 
@@ -31,7 +41,7 @@ The interface, report, video captions, titles and poster support English, Simpli
 | Heartbeat, Starlight, Infinity, Galaxy | One block per date traces a heart, a five-pointed star, a figure eight or spiral arms. Leap years use 366 blocks. |
 | Commit City, Git Tide | A rider travels through a city of contributions, or a whale leaps from peak days on a calendar sea. |
 
-The four shapes, Commit City and Git Tide share the new **Peak** camera move. The hosted demo may lag behind this repository. Run the current source locally to see all nine scenes.
+The four shapes, Commit City and Git Tide share the new **Peak** camera move. Try [Heartbeat on GitHub Pages](https://comfyui-wiki.github.io/commit-reel/?demo=1&y=2028&lang=en&style=5&parts=0124) and select **Peak** on the timeline.
 
 ## Run locally
 
@@ -44,7 +54,7 @@ npm ci
 npm run dev
 ```
 
-Open [localhost:3000](http://localhost:3000). The demo works without a GitHub lookup. A production deployment needs a Next.js server for the avatar, public calendar and repository fallback routes.
+Open [localhost:3000](http://localhost:3000). The demo works without a GitHub lookup. The commands below test and run the Next.js server edition.
 
 ```sh
 npm test
@@ -53,7 +63,11 @@ npm run build
 npm start
 ```
 
-To preview the heart with sample data, open [Heartbeat on localhost](http://localhost:3000/?demo=1&y=2028&lang=en&style=5&parts=0124) while the development server is running. Select **Peak** on the timeline to watch the camera move.
+## GitHub Pages
+
+The [live site](https://comfyui-wiki.github.io/commit-reel/) runs in your browser. Pushes to `main` run the type check and tests, then publish the static build with [GitHub Actions](.github/workflows/pages.yml). To deploy a fork, choose **GitHub Actions** under **Settings → Pages** and run the workflow manually or push to `main`.
+
+Run `npm run build:pages` to build the same site locally. Serve the generated `out/` directory over HTTP. Relative asset paths and share links work under a repository subdirectory.
 
 ## What the numbers mean
 
@@ -71,7 +85,8 @@ To preview the heart with sample data, open [Heartbeat on localhost](http://loca
 
 ## Privacy and limits
 
-- The browser requests public GitHub data directly for repositories and code statistics. A same-origin fallback can load repository metadata on a connection failure. Calendar and avatar requests use same-origin routes. No passwords or tokens are requested.
+- On GitHub Pages, the browser sends the public username and year to the third-party [GitHub Contributions API](https://github.com/grubersjoe/github-contributions-api) for daily counts. This feed omits the activity mix and featured repositories, so those details are skipped. Avatars, repository statistics and code samples come directly from GitHub.
+- The Next.js edition uses its own routes for the calendar, avatar and repository fallback. Neither edition requests passwords or tokens.
 - Unauthenticated API limits, hidden calendars and network errors can restrict what is visible. Project chapters are skipped for accounts with more than 1,200 repositories. Missing data is marked unavailable. Try again later if GitHub limits requests.
 - During local development, an optional `.local/public-summary.json` snapshot can supply previously fetched public project and code summaries for a matching account and year for up to 30 minutes. The report displays its timestamp. Git ignores this directory, and production does not use it.
 - Session storage caches successful project and code summaries for 30 minutes. Up to three saved configurations per profile and year stay in local browser storage.
@@ -86,7 +101,7 @@ To preview the heart with sample data, open [Heartbeat on localhost](http://loca
 - `lib/shapes.ts` maps dates to the four silhouettes. `lib/spotlight.ts` controls the peak-day camera and lighting.
 - `lib/recap.ts`, `lib/projects.ts` and `lib/code-stats.ts` define metric boundaries.
 - `lib/i18n.ts`, `lib/translations.ts` and `lib/europe.ts` contain localization.
-- `public` contains the icon and two encodings of the original soundtrack.
+- `public` contains the icon, the original soundtrack in two formats and the full preview video.
 
 ## Inspiration
 

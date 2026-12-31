@@ -40,3 +40,19 @@ export function stats(d:Data){
  return {...d,weeks,m,monthly,total,active,max,peak,streak,start,sunday,weekend,run:counts.slice(start,start+streak).reduce((a,b)=>a+b,0)}
 }
 export type Report=ReturnType<typeof stats>
+
+// The Pages calendar feed can arrive out of order and omit future dates.
+export function fromCalendarFeed(feed:unknown,user:string,year:number):Data{
+ const days=(feed as {contributions?:unknown})?.contributions
+ if(!Array.isArray(days)||!days.length)throw Error('calendar')
+ const counts=Array<number>(months(year)[12]).fill(0),seen=new Set<number>()
+ const start=Date.UTC(year,0,1)
+ for(const day of days){
+  if(typeof day?.date!=='string'||!Number.isSafeInteger(day.count)||day.count<0)throw Error('calendar')
+  const time=Date.parse(day.date),i=(time-start)/86400000
+  if(!Number.isInteger(i)||i<0||i>=counts.length||seen.has(i)||new Date(time).toISOString().slice(0,10)!==day.date)throw Error('calendar')
+  seen.add(i)
+  counts[i]=day.count
+ }
+ return {user,year,counts,repos:[],mix:{}}
+}

@@ -6,6 +6,7 @@ import {matches,titles} from "../lib/titles"
 import {styleOrder,isJourney,defaultEdit,styles,scenes,palette,cuts,type Edit,recapScene,atmosphere} from '../lib/stage'
 import {DeveloperReport} from './report'
 import {translator,locales,language,type Locale} from '../lib/i18n'
+import {readCalendar,staticSite} from '../lib/calendar'
 import {readProjects} from '../lib/read-projects'
 import {formats,dimensions,type Ratio} from '../lib/frames'
 import {journey} from '../lib/journeys'
@@ -30,7 +31,7 @@ function Hero(){
  return <canvas ref={ref} width={1200} height={1100} aria-hidden/>
 }
 const errors:Record<string,string[]>={badYear:['请输入 2008 到 9999 之间的年份','Enter a year from 2008 to 9999'],future:['该年份尚未开始，可以先预览模拟数据。','This year has not started. Preview a demo instead.'],invalid:['请输入有效的 GitHub 用户名。','Enter a valid GitHub username.'],empty:['这一年没有可见贡献，换个年份试试。','No visible contributions this year. Try a different year.'],missing:['找不到这个账号，请检查用户名。','Account not found. Check the username.'],limit:['GitHub 暂时限制了请求，请稍后重试。','GitHub is rate limiting requests. Try again later.'],hidden:['无法读取公开贡献日历，请检查个人资料的可见性。','No readable public calendar. Check profile visibility.'],unavailable:['暂时无法连接 GitHub，请稍后重试。','Could not reach GitHub. Please try again.']}
-function address(u:string,y:number,locale:Locale){return '/?'+new URLSearchParams({u,y:String(y),lang:locale}).toString()}
+function address(u:string,y:number,locale:Locale){return '?'+new URLSearchParams({u,y:String(y),lang:locale}).toString()}
 export default function Page(){
  const [locale,setLocale]=useState<Locale>('en'),[full,setFull]=useState(false),[input,setInput]=useState(''),[year,setYear]=useState(yearMax()),[data,setData]=useState<Data|null>(null),[error,setError]=useState(''),[busy,setBusy]=useState(false)
  const dialog=useRef<HTMLDialogElement>(null),request=useRef<AbortController|null>(null),field=useRef<HTMLInputElement>(null)
@@ -43,11 +44,10 @@ export default function Page(){
   const ac=new AbortController();request.current?.abort();request.current=ac
   setError('');setBusy(true)
   try{
-   const query='?u='+encodeURIComponent(u)+'&y='+y
    const extra=process.env.NODE_ENV==='development'?null:readProjects(u,y,ac.signal)
-   const res=await fetch('/api/year'+query,{signal:ac.signal,cache:process.env.NODE_ENV==='development'?'no-store':'default'})
-   const json=await res.json() as Data & {error?:string}
-   if(!res.ok||!json.counts){setError(json.error||'unavailable');return}
+   const json=await readCalendar(u,y,ac.signal)
+   if(ac.signal.aborted)return
+   if('error' in json){setError(json.error);return}
    const projectData=json.localSummary?{projects:json.localSummary.projects}:await (extra??readProjects(u,y,ac.signal))
    if(ac.signal.aborted)return
    setData({...json,...projectData});setInput(u);if(push)setFull(false)
@@ -70,7 +70,7 @@ export default function Page(){
   load();window.addEventListener('popstate',load);return()=>{request.current?.abort();window.removeEventListener('popstate',load)}
  },[])
  useEffect(()=>{document.documentElement.lang=locale==='zh'?'zh-CN':locale;document.title=(data?'@'+data.user+' · '+data.year+' | ':'')+'Commit Reel · '+L('GitHub 年度回顾','Your GitHub year in motion')},[locale,data])
- function reset(){request.current?.abort();setBusy(false);setInput('');setData(null);setFull(false);setError('');history.pushState({},'','/?lang='+locale);setTimeout(()=>field.current?.focus(),30)}
+ function reset(){request.current?.abort();setBusy(false);setInput('');setData(null);setFull(false);setError('');history.pushState({},'','?lang='+locale);setTimeout(()=>field.current?.focus(),30)}
  function report(){
   const url=new URL(location.href)
   if(full)url.searchParams.delete('view');else url.searchParams.set('view','report')
@@ -78,11 +78,11 @@ export default function Page(){
  }
  function demo(){
   if(!Number.isInteger(year)||year<2008||year>9999){setError('badYear');return}
-  setData(example(year));setFull(false);history.pushState({},'','/?demo=1&y='+year+'&lang='+locale);window.scrollTo(0,0)
+  setData(example(year));setFull(false);history.pushState({},'','?demo=1&y='+year+'&lang='+locale);window.scrollTo(0,0)
  }
  return <main className={data?'result':''}>
  <Landscape/>
- <header><button className="brand" onClick={reset}><img src="/favicon.svg" width="36" height="36" alt=""/>Commit Reel</button>
+ <header><button className="brand" onClick={reset}><img src="./favicon.svg" width="36" height="36" alt=""/>Commit Reel</button>
  <nav><button onClick={()=>dialog.current?.showModal()}><CircleHelp size={18}/>{L('关于','About')}</button><i/><label className="locale"><Globe2 size={17}/><select aria-label={L('界面语言','Language')} value={locale} onChange={e=>{const value=language(e.target.value);setLocale(value);const url=new URL(location.href);url.searchParams.set('lang',value);history.replaceState({},'',url)}}>{Object.entries(locales).map(([k,v])=><option key={k} value={k}>{v}</option>)}</select></label></nav></header>
  {data?<>{!full&&<Player key={data.user+data.year} d={data} locale={locale} reset={reset} report={report}/>}
  <DeveloperReport data={data} locale={locale} full={full} open={report} busy={busy} retry={()=>create(data.user,data.year,locale,false)}/></>:<section className="home">
@@ -104,7 +104,8 @@ export default function Page(){
  <dialog ref={dialog}><button className="close" aria-label={L('关闭','Close')} onClick={()=>dialog.current?.close()}><X/></button><h2>{L('关于 Commit Reel','About Commit Reel')}</h2>
  <p>{L('输入个人 GitHub 用户名和年份，生成 26 秒的动画、开发者人格和年度海报。示例采用模拟数据。','Enter a personal GitHub username and year for a 26-second film, developer persona and poster. The sample uses demo data.')}</p>
  <p>{L('数据来自 GitHub 公开贡献日历，包含符合条件的提交、PR、评审和 Issue，也可能包含公开显示的匿名贡献数。仓库仅展示公开资料列出的部分项目。31 种趣味称号由本站按公开仓库名、贡献类型和活跃规律匹配，并非 GitHub 官方评价。','Counts come from the public GitHub calendar, including eligible commits, pull requests, reviews, issues and any anonymous counts shown publicly. Featured repos are only a sample. Our 31 playful titles are based on repository names and activity, not official GitHub labels.')}</p>
- <p>{L('浏览器直接读取 GitHub 公开仓库，连接失败时由站点代读。新项目按 UTC 创建年份和当前所有者计数，不含 Fork、已删除或私有仓库。星标与 Fork 数是查询时的累计值，可能有半小时缓存。接口受限或仓库超过 1,200 个时会跳过项目章节。','The browser reads GitHub directly with a site fallback. Projects use current public ownership and UTC creation year, excluding forks, private and deleted repos. Stars and forks are current lifetime counts cached up to 30 minutes. Project chapters are skipped if unavailable or over 1,200 repos.')}</p>
+ {staticSite&&<p>{L('公开用户名和年份将发送到以下服务以获取贡献日历。','Your public username and year are sent to this service to fetch the contribution calendar.')} <a href="https://github.com/grubersjoe/github-contributions-api" target="_blank" rel="noreferrer">GitHub Contributions API</a></p>}
+ <p>{L('浏览器直接读取 GitHub 公开仓库。新项目按 UTC 创建年份和当前所有者计数，不含 Fork、已删除或私有仓库。星标与 Fork 数是查询时的累计值，可能有半小时缓存。接口受限或仓库超过 1,200 个时会跳过项目章节。','The browser reads GitHub directly. Projects use current public ownership and UTC creation year, excluding forks, private and deleted repos. Stars and forks are current lifetime counts cached up to 30 minutes. Project chapters are skipped if unavailable or over 1,200 repos.')}</p>
  <p>{L('视频在你的浏览器里生成。链接中包含账号、年份、语言、画幅、场景、配色、章节、图案和称号选择，打开时重新读取公开数据。请勿输入密码或令牌。','Video renders in your browser. Shared links contain a username, year, language, format, style, color, icon, selected chapters and title, and reload public data. Never enter a password or token.')}</p><a href="https://docs.github.com/en/account-and-profile/reference/profile-contributions-reference" target="_blank" rel="noreferrer">{L('GitHub 贡献统计规则','GitHub contribution rules')}</a></dialog>
  </main>
 }
@@ -159,7 +160,7 @@ function Player({d,locale,reset,report}:{d:Data,locale:Locale,reset:()=>void,rep
   apply({...edit,mark,parts:edit.parts.includes(4)?edit.parts:[...edit.parts,4]},4)
  }
  const sceneId=(v:Edit)=>v.parts.includes(0)?0:v.parts.includes(1)?1:8
- const link=(v:Edit)=> (d.demo?'/?demo=1&y='+d.year+'&lang='+locale:address(d.user,d.year,locale))+'&'+settings(v)
+ const link=(v:Edit)=> (d.demo?'?demo=1&y='+d.year+'&lang='+locale:address(d.user,d.year,locale))+'&'+settings(v)
  const sets=[
   {label:L('总结','Recap'),parts:[0,1,2,3,4]},
   {label:L('高光三连','Highlights'),parts:[1,2,4]},
@@ -196,7 +197,11 @@ function Player({d,locale,reset,report}:{d:Data,locale:Locale,reset:()=>void,rep
  }
  useEffect(()=>{
   const image=new Image();let disposed=false
-  if(!d.demo){image.onload=()=>{if(!disposed){setImg(image);loading(false)}};image.onerror=()=>{if(!disposed)loading(false)};image.src='/api/avatar?u='+encodeURIComponent(d.user)}
+  if(!d.demo){image.onload=()=>{if(!disposed){setImg(image);loading(false)}};image.onerror=()=>{if(!disposed)loading(false)};if(staticSite){
+    image.crossOrigin='anonymous'
+    image.referrerPolicy='no-referrer'
+    image.src='https://avatars.githubusercontent.com/'+encodeURIComponent(d.user)+'?s=256'
+   }else image.src='/api/avatar?u='+encodeURIComponent(d.user)}
   return()=>{disposed=true;abort.current?.abort()}
  },[d])
  useEffect(()=>{
@@ -223,7 +228,7 @@ function Player({d,locale,reset,report}:{d:Data,locale:Locale,reset:()=>void,rep
   finally{update(-1)}
  }
  async function share(){
-  const url=location.origin+link(edit)
+  const url=new URL(link(edit),location.href).href
   try{await navigator.clipboard.writeText(url);message(L('分享链接已复制','Link copied'));show('')}catch{show(url)}
  }
  const {width,height}=dimensions(edit)
@@ -231,7 +236,7 @@ function Player({d,locale,reset,report}:{d:Data,locale:Locale,reset:()=>void,rep
  return <section className="studio">
  <div className={"film "+(edit.ratio||"square")}>
  <button onClick={toggle} className="screen" aria-label={playing?L('暂停','Pause'):L('播放','Play')}><canvas ref={ref} width={width} height={height}/></button>
- <audio preload="auto" ref={sound} src="/reel.m4a" muted={muted} onPlaying={()=>play(true)} onPause={()=>play(false)} onEnded={()=>play(false)}/>
+ <audio preload="auto" ref={sound} src="./reel.m4a" muted={muted} onPlaying={()=>play(true)} onPause={()=>play(false)} onEnded={()=>play(false)}/>
  <div className="controls"><button className="transport" onClick={toggle} aria-label={playing?L("暂停影片","Pause film"):L("播放影片","Play film")}>{playing?<Pause/>:<Play/>}</button><span>{stamp(time)}</span><input type="range" min={0} max={26} step=".05" aria-label={L('播放进度','Playback position')} value={time} onChange={e=>{set(+e.target.value);sound.current!.currentTime=+e.target.value}}/><span>0:26</span><button aria-label={L('切换声音','Toggle sound')} onClick={()=>mute(!muted)}>{muted?<VolumeX/>:<Volume2/>}</button></div>
  <div className="timeline">{timeline.map(({id,from,to})=>{
  const name=id===-1?L('开场','Intro'):id===8?L('总结','Summary'):L.pair(scenes[id])
@@ -292,7 +297,7 @@ function Player({d,locale,reset,report}:{d:Data,locale:Locale,reset:()=>void,rep
  {exporting?<button className="primary" onClick={()=>abort.current?.abort()}><X size={18}/>{L('取消导出','Cancel export')} · {progress}%</button>:<button className="primary" disabled={loadingPic} onClick={download}><Download size={20}/>{L('下载视频','Download film')} · {width} × {height}</button>}
  <div className="row"><button className="secondary" disabled={loadingPic} onClick={()=>poster(r,img,locale,edit)}><Photo size={18}/>{L('保存海报','Save poster')}</button>
  {!d.demo&&<button className="secondary" onClick={share}><Link2 size={18}/>{L('复制链接','Copy link')}</button>}
- {!d.demo&&typeof navigator!=='undefined'&&!!navigator.share&&<button className="secondary" aria-label={L('系统分享','Share')} onClick={()=>navigator.share({title:d.user+' · Commit Reel',url:location.origin+link(edit)}).catch(e=>{if(e.name!=='AbortError')share()})}><Share2 size={18}/></button>}</div>
+ {!d.demo&&typeof navigator!=='undefined'&&!!navigator.share&&<button className="secondary" aria-label={L('系统分享','Share')} onClick={()=>navigator.share({title:d.user+' · Commit Reel',url:new URL(link(edit),location.href).href}).catch(e=>{if(e.name!=='AbortError')share()})}><Share2 size={18}/></button>}</div>
  {fallback&&<input value={fallback} readOnly onFocus={e=>e.target.select()}/>}
  {feedback&&<small role="status"><Check size={15}/>{feedback}</small>}
  <button className="another" disabled={exporting} onClick={reset}><RotateCcw size={16}/>{L('制作我的回顾','Make my own')}</button>

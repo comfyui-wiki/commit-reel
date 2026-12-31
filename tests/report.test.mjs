@@ -1,6 +1,6 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
-import {months,stats,example,parse} from '../lib/recap.ts'
+import {months,stats,example,parse,fromCalendarFeed} from '../lib/recap.ts'
 import {projects} from '../lib/projects.ts'
 import {readCode} from '../lib/code-stats.ts'
 import {matches,titles} from '../lib/titles.ts'
@@ -68,4 +68,19 @@ test('all four calendar sculptures retain one distinct location per date',async(
   assert.equal(new Set(cells.map(({x,y})=>x+','+y)).size,n)
   assert.ok(cells.every(({x,y})=>Number.isFinite(x+y)))
  }
+})
+test('Pages maps public daily counts to UTC dates and rejects invalid calendars',()=>{
+ const parseDays=(...contributions)=>fromCalendarFeed({contributions},'example',2028)
+ const leapDay={date:'2028-02-29',count:7}
+ const report=stats(parseDays({date:'2028-12-31',count:2},leapDay))
+ assert.equal(report.counts.length,366)
+ assert.equal(report.peak,59)
+ assert.equal(report.counts[365],2)
+ assert.equal(report.total,9)
+ assert.deepEqual(report.mix,{})
+ assert.throws(()=>parseDays())
+ assert.throws(()=>parseDays(leapDay,leapDay))
+ assert.throws(()=>parseDays({date:'2028-02-30',count:3}))
+ assert.throws(()=>parseDays({date:'2027-01-01',count:3}))
+ assert.throws(()=>parseDays({...leapDay,count:-1}))
 })

@@ -1,3 +1,4 @@
+import {staticSite} from './calendar'
 import {projects,type Projects,type Repo} from './projects'
 type Result={projects:Projects}|{projectError:string}
 export async function readProjects(user:string,year:number,signal:AbortSignal):Promise<Result>{
@@ -22,7 +23,7 @@ export async function readProjects(user:string,year:number,signal:AbortSignal):P
   }
   return {projectError:'large'}
  }catch{
-  if(signal.aborted)return {projectError:'unavailable'}
+  if(staticSite||signal.aborted)return {projectError:'unavailable'}
   try{
    const res=await fetch('/api/projects?u='+encodeURIComponent(user)+'&y='+year+'&v=3',{signal})
    if(res.ok)return save(await res.json() as Projects)
